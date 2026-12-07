@@ -1,0 +1,60 @@
+name: Build and publish Termux APT repository
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Debian packaging tools
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev
+      - name: Build package
+        run: |
+          chmod +x build-package.sh
+          ./build-package.sh
+      - name: Create APT repository
+        run: |
+          mkdir -p public/dists/stable/main/binary-all
+          cp dist/*.deb public/
+          cd public
+          dpkg-scanpackages --arch all . /dev/null > dists/stable/main/binary-all/Packages
+          gzip -kf dists/stable/main/binary-all/Packages
+          cat > dists/stable/Release <<'EOF'
+          Origin: Termux Matrix UI
+          Label: Termux Matrix UI
+          Suite: stable
+          Codename: stable
+          Architectures: all
+          Components: main
+          Description: Termux Matrix UI package repository
+          EOF
+          cat > index.html <<'EOF'
+          <!doctype html><title>Termux Matrix UI APT repository</title>
+          <h1>Termux Matrix UI APT repository</h1>
+          <p>Install: pkg install termux-matrix-ui</p>
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
