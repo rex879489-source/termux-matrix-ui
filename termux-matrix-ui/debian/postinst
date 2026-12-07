@@ -1,4 +1,0 @@
-#!/data/data/com.termux/files/usr/bin/sh
-set -e
-chmod 755 /data/data/com.termux/files/usr/bin/termux-matrix-ui
-exit 0

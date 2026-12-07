@@ -1,9 +1,0 @@
-Package: termux-matrix-ui
-Version: 1.0.0
-Architecture: all
-Maintainer: rex879489-source
-Depends: python
-Section: games
-Priority: optional
-Description: Matrix digital rain animation for Termux
- A lightweight full-screen Matrix-style digital rain animation.
