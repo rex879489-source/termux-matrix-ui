@@ -6,7 +6,7 @@ A lightweight, zero-dependency Matrix digital rain terminal UI built in Python f
 
 ```bash
 pkg update && pkg install git python -y
-git clone https://github.com/rex879489-source/termux-matrix-ui/tree/main
+git clone https://github.com/rex879489-source/termux-matrix-ui
 cd termux-matrix-ui
 python matrix_ui.py
 ```
